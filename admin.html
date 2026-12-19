@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gali Signal: Admin Portal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@500;700;800&display=swap">
+<style>
+:root{--bg:#f1f4f6;--card:#fff;--ink:#14181c;--mut:#56606a;--line:#cfd6db;--acc:#0f7a4b}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1114;--card:#171b1f;--ink:#eef1f3;--mut:#9aa5ae;--line:#2c333a;--acc:#38e07a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:'Mukta',system-ui,sans-serif;padding:16px}
+header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;max-width:1100px;margin:0 auto 14px}
+h1{margin:0;font-size:28px}h2{margin:0 0 10px;font-size:20px}
+main{max-width:1100px;margin:0 auto;display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px}.wide{grid-column:1/-1}
+table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--mut);font-weight:700}
+button,select,input{font:600 15px 'Mukta',sans-serif;padding:6px 12px;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:4px}
+button{cursor:pointer}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px}.on{background:#1fb35a}.off{background:#d9392b}.stale{background:#e0a100}
+.mut{color:var(--mut);font-size:14px}.chip{display:inline-flex;gap:6px;align-items:center;background:var(--bg);padding:4px 10px;border-radius:14px;margin:3px}
+a{color:var(--acc);font-weight:800}
+</style>
+</head>
+<body>
+<header><h1>Gali Signal: Admin Portal</h1><div><label><input type="checkbox" id="sim"> Simulate cameras</label> &nbsp; <button id="reset">Reset demo data</button> &nbsp; <a href="index.html" target="_blank" rel="noopener">Open live board</a></div></header>
+<main>
+<section class="wide"><h2>Lane status</h2>
+<table><thead><tr><th>Lane</th><th>Bays</th><th>Free now</th><th>Camera</th><th>Last update</th><th>Mode</th></tr></thead><tbody id="lanes"></tbody></table>
+<p class="mut">Free count normally comes from the lane camera (bays occupied right now). The − / + buttons stand in for the camera in this prototype. Mode overrides the camera when a lane is blocked or the camera fails.</p></section>
+<section><h2>Board messages</h2>
+<p class="mut">Shown when all lanes are full, or as the fallback line.</p>
+<p><label>Next lot text<br><input id="nl" size="26"></label></p>
+<p><label>Fallback line<br><input id="fb" size="26"></label></p>
+<button id="savemsg">Save messages</button></section>
+<section><h2>Sponsor slots</h2><div id="sp"></div>
+<p><input id="spn" placeholder="Shop name"> <button id="spa">Add</button></p>
+<p class="mut">Sponsors rotate on the board footer. Their fees fund electricity and repairs, so NMC is not asked for a recurring budget.</p></section>
+<section><h2>Accuracy audit</h2>
+<p>Board was right in <b id="ar">0</b> of <b id="ac">0</b> manual checks = <b id="ap">0</b>%</p>
+<p><button id="yes">Check: correct</button> <button id="no">Check: wrong</button></p>
+<p class="mut">Volunteers compare the board with the lane each week. The weekly number is published for trust.</p></section>
+<section class="wide"><h2>Lane occupancy by hour (sample data)</h2><svg id="ch" viewBox="0 0 720 200" width="100%" role="img" aria-label="Sample occupancy by hour"></svg>
+<p class="mut">Sample pattern for the demo. In the pilot this comes from camera counts and shows which lanes NMC can formalise or price.</p></section>
+</main>
+<script src="js/store.js"></script>
+<script>
+var S=GS.load(),$=function(i){return document.getElementById(i)};
+function save(){GS.save(S);draw()}
+function draw(){
+  var h='';S.lanes.forEach(function(l,i){
+    var stale=(Date.now()-l.t)>S.staleMin*60000,c=!l.cam?'off':(stale?'stale':'on'),ct=!l.cam?'Offline':(stale?'Stale':'Online');
+    h+='<tr><td><b>'+l.name+'</b></td><td>'+l.total+'</td><td><button data-a="m" data-i="'+i+'" aria-label="less free">−</button> <b>'+l.free+'</b> <button data-a="p" data-i="'+i+'" aria-label="more free">+</button></td>'
+     +'<td><span class="dot '+c+'"></span>'+ct+' <button data-a="c" data-i="'+i+'">'+(l.cam?'Set offline':'Set online')+'</button></td><td>'+GS.ago(l.t)+'</td>'
+     +'<td><select data-a="mode" data-i="'+i+'">'+[['auto','Auto (camera)'],['full','Force FULL'],['closed','Closed'],['maint','Maintenance (arrow only)']].map(function(o){return '<option value="'+o[0]+'"'+(l.mode==o[0]?' selected':'')+'>'+o[1]+'</option>'}).join('')+'</select></td></tr>';});
+  $('lanes').innerHTML=h;
+  $('nl').value=S.nextLot;$('fb').value=S.fallback;
+  $('sp').innerHTML=S.sponsors.map(function(n,i){return '<span class="chip">'+n.replace(/</g,'&lt;')+' <button data-a="rm" data-i="'+i+'" aria-label="remove">×</button></span>'}).join('')||'<span class="mut">No sponsors yet</span>';
+  var a=S.audit;$('ar').textContent=a.right;$('ac').textContent=a.checks;$('ap').textContent=a.checks?Math.round(a.right/a.checks*100):0;
+  var d=[20,35,50,70,85,90,75,60,55,70,88,80,45],b='';d.forEach(function(v,i){var hgt=v*1.5;b+='<rect x="'+(20+i*52)+'" y="'+(170-hgt)+'" width="38" height="'+hgt+'" fill="#0f7a4b"/><text x="'+(39+i*52)+'" y="190" font-size="13" text-anchor="middle" fill="currentColor">'+(8+i)+'h</text>'});$('ch').innerHTML=b;
+}
+document.addEventListener('click',function(e){var t=e.target,a=t.dataset.a,i=+t.dataset.i;if(!a)return;var l=S.lanes[i];
+  if(a=='m'){l.free=Math.max(0,l.free-1);l.t=Date.now()}if(a=='p'){l.free=Math.min(l.total,l.free+1);l.t=Date.now()}
+  if(a=='c'){l.cam=!l.cam;if(l.cam)l.t=Date.now()}if(a=='rm')S.sponsors.splice(i,1);save()});
+document.addEventListener('change',function(e){if(e.target.dataset.a=='mode'){S.lanes[+e.target.dataset.i].mode=e.target.value;save()}});
+$('savemsg').onclick=function(){S.nextLot=$('nl').value.toUpperCase();S.fallback=$('fb').value.toUpperCase();save()};
+$('spa').onclick=function(){var v=$('spn').value.trim();if(v){S.sponsors.push(v);$('spn').value='';save()}};
+$('yes').onclick=function(){S.audit.right++;S.audit.checks++;save()};$('no').onclick=function(){S.audit.checks++;save()};
+$('reset').onclick=function(){GS.reset();S=GS.load();save()};
+setInterval(function(){if($('sim').checked){S=GS.load();S.lanes.forEach(function(l){if(l.cam&&l.mode=='auto'){var d=Math.random()<.5?-1:1;l.free=Math.max(0,Math.min(l.total,l.free+d));l.t=Date.now()}});save()}},4000);
+setInterval(function(){S=GS.load();draw()},15000);
+addEventListener('storage',function(){S=GS.load();draw()});
+draw();
+</script>
+</body>
+</html>

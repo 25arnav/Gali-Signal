@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gali Signal: Junction Board</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@500;800&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0e1114;color:#eef1f3;font-family:'Mukta',system-ui,sans-serif;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:16px}
+.board{width:min(100%,980px);background:#050505;border:14px solid #2b2f33;border-radius:10px;font-family:'Courier New',monospace;color:#ffb000;text-shadow:0 0 8px #ff8c00;letter-spacing:2px;padding:10px 8px}
+.row{display:flex;justify-content:space-between;gap:12px;font-size:clamp(22px,5.4vw,54px);padding:8px 16px;border-bottom:2px dashed #3a2b00}
+.f{color:#38e07a;text-shadow:0 0 10px #12a14d}.x{color:#ff4b3a;text-shadow:0 0 10px #b02012}.a{color:#ffb000}
+.foot{font-size:clamp(14px,2.4vw,24px);padding:8px 16px;color:#b57d00}
+.all{font-size:clamp(20px,4.4vw,44px);padding:10px 16px;color:#ffb000}
+.links{margin-top:18px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+a{color:#ffb000;font-weight:800;padding:8px 16px;border:2px solid #ffb000;border-radius:4px;text-decoration:none}a:focus-visible{outline:3px solid #fff}
+p{color:#9aa5ae;max-width:700px;text-align:center;font-size:15px}
+</style>
+</head>
+<body>
+<h1 style="margin:6px 0 14px;font-size:30px">Gali Signal: Junction Board (live)</h1>
+<div class="board" id="board" aria-live="polite"></div>
+<div class="links"><a href="admin.html">Open admin portal</a><a href="animations/gali-signal-explainer-animation.html">Watch the explainer animation</a></div>
+<p>Prototype. Change a lane in the admin portal (same browser) and this board updates live. If a camera is offline or its data is older than 3 minutes, the lane falls back to the plain arrow instead of showing a number it cannot trust.</p>
+<script src="js/store.js"></script>
+<script>
+var slot=0;
+function render(){
+  var s=GS.load(),h='',hard=0,last=0;
+  s.lanes.forEach(function(l){var v=GS.view(l,s);if(v.hard)hard++;if(l.t>last)last=l.t;
+    h+='<div class="row"><span>'+l.name+' '+l.dir+'</span><span class="'+v.cls+'">'+v.txt+'</span></div>';});
+  if(hard===s.lanes.length)h+='<div class="all">ALL FULL. NEXT: '+s.nextLot+'</div>';
+  else h+='<div class="all" style="font-size:clamp(16px,3vw,30px)">'+s.fallback+'</div>';
+  var sp=s.sponsors.length?'Parking by '+s.sponsors[slot%s.sponsors.length]:'NMC Permitted';
+  h+='<div class="foot">Updated '+GS.ago(last)+' · '+sp+' · NMC</div>';
+  document.getElementById('board').innerHTML=h;
+}
+render();setInterval(function(){slot++;render()},4000);
+addEventListener('storage',render);
+</script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gali Signal: Street Animation</title>
+<meta name="claude:search" content="Auto-playing animated explainer of Gali Signal on a Sitabuldi-style main road in Nagpur. A top-down street shows kerb-parked cars, a hidden side lane, how a convex mirror lets drivers see into the lane, how a camera and small controller send bay counts to a junction LED board in about two seconds, and a live scene where cars are diverted into the lane.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mukta:wght@500;700;800&display=swap">
+<style>
+:root{--page:#e7ebee;--ink:#14181c;--muted:#56606a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--page:#0e1114;--ink:#eef1f3;--muted:#9aa5ae}}
+:root[data-theme="dark"]{--page:#0e1114;--ink:#eef1f3;--muted:#9aa5ae}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--page);color:var(--ink);font-family:'Mukta',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:16px}
+.frame{width:min(100%,1100px);aspect-ratio:16/9;position:relative;overflow:hidden;border-radius:6px;background:#1d2024}
+.stage{width:1280px;height:720px;position:absolute;left:0;top:0;transform-origin:0 0;color:#f4f2ec;font-weight:700}
+.scene{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .5s}.scene.on{opacity:1;visibility:visible}
+.scene>svg{position:absolute;left:0;top:0}
+.cap{position:absolute;left:50px;right:50px;bottom:26px;font-size:28px;line-height:1.3;background:rgba(16,19,22,.88);padding:12px 20px;border-left:8px solid #ffb000;font-weight:500;z-index:9}.cap b{color:#ffb000}
+.ttl{position:absolute;left:50px;top:24px;font-size:42px;font-weight:800;background:rgba(16,19,22,.82);padding:4px 16px;z-index:9}
+.led{position:absolute;background:#050505;border:8px solid #2b2f33;border-radius:6px;font-family:'Courier New',monospace;color:#ffb000;text-shadow:0 0 8px #ff8c00;letter-spacing:2px;padding:6px 12px;font-size:26px;line-height:1.35;z-index:6}
+.f{color:#38e07a}.x{color:#ff4b3a}
+.car{position:absolute;width:44px;height:36px;border-radius:9px;transition:left 2.4s ease-in-out,top 2.4s ease-in-out,opacity .8s;z-index:5}
+.v{width:36px;height:44px}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes show{to{opacity:1}}
+@keyframes pk{0%{left:0;opacity:1}100%{left:100%;opacity:1}}
+.ray{stroke-dasharray:900;stroke-dashoffset:900;animation:draw 1.6s forwards}
+.late{opacity:0;animation:show .6s forwards}
+.node{position:absolute;top:190px;width:270px;height:210px;border:4px solid #ffb000;border-radius:10px;background:#20252a;text-align:center;padding-top:16px;font-size:26px}
+.node big{display:block;font-size:76px;line-height:1.1}.node small{display:block;font-weight:500;font-size:21px;color:#b9c3cb;padding:0 12px;margin-top:6px}
+.pkt{position:absolute;top:290px;left:0;width:26px;height:26px;border-radius:50%;background:#38e07a;box-shadow:0 0 14px #38e07a;opacity:0;animation:pk 1.5s linear infinite}
+.chip{position:absolute;top:450px;font-size:25px;font-weight:500;background:#2b3138;padding:8px 14px;border-radius:6px}
+.ctl{display:flex;gap:10px;margin-top:12px;align-items:center;flex-wrap:wrap;justify-content:center}
+button{font:700 16px 'Mukta',sans-serif;padding:8px 18px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;border-radius:4px}
+button:focus-visible{outline:3px solid #ffb000;outline-offset:2px}
+#start{position:absolute;inset:0;z-index:30;background:rgba(10,12,14,.85);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;cursor:pointer}
+#start h1{margin:0;font-size:58px;font-weight:800}#start p{margin:0;font-size:24px;font-weight:500}
+.dot{width:14px;height:14px;border-radius:50%;border:0;padding:0;cursor:pointer;background:var(--muted);opacity:.4}.dot:focus-visible{outline:3px solid #ffb000;outline-offset:2px}.dot.on{opacity:1;background:#ffb000}
+.note{max-width:1000px;color:var(--muted);font-size:15px;margin:10px 0 0;text-align:center}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div class="frame" id="frame"><div class="stage" id="stage">
+<div id="sc"></div>
+<div id="start"><h1>Gali Signal: Street Animation</h1><p>Sitabuldi-style main road · convex mirror · IoT board</p><p style="font-size:56px">▶</p></div>
+</div></div>
+<div class="ctl"><button id="prev">◀ Previous</button><button id="pause">Pause</button><button id="next">Next ▶</button><button id="end">Skip to end</button><button id="restart">Restart</button><span id="dots" style="display:flex;gap:8px"></span></div>
+<p class="note">Illustrative layout of a Sitabuldi-style main road and side lane, not a survey. Timings and costs are estimates to be verified in the pilot. Skip with Next, Previous, the dots or the arrow keys (space pauses). Screen-record this page for your demo video.</p>
+
+<script>
+var BAYS=[],i;for(i=0;i<4;i++)BAYS.push([765,60+i*60]);for(i=0;i<4;i++)BAYS.push([845,60+i*60]);
+var OCC=[0,2,3,5,7];
+function map(){
+ var s='<svg viewBox="0 0 1280 720" width="1280" height="720"><rect width="1280" height="720" fill="#8f9aa3"/><rect y="330" width="1280" height="190" fill="#4a4f55"/><rect y="520" width="1280" height="60" fill="#5c6269"/><rect x="760" width="140" height="335" fill="#4a4f55"/>';
+ s+='<rect x="0" y="0" width="750" height="320" fill="#6f7b85"/><rect x="910" y="0" width="370" height="320" fill="#6f7b85"/><rect y="590" width="1280" height="130" fill="#6f7b85"/>';
+ s+='<line x1="0" y1="425" x2="1280" y2="425" stroke="#e8e2c8" stroke-width="5" stroke-dasharray="40 30"/>';
+ BAYS.forEach(function(b,k){s+='<rect x="'+b[0]+'" y="'+b[1]+'" width="50" height="50" fill="none" stroke="#f4f2ec" stroke-width="3"/><text x="'+(b[0]+25)+'" y="'+(b[1]+32)+'" font-size="22" text-anchor="middle" fill="#cfd6db" font-family="Mukta">'+(k+1)+'</text>'});
+ s+='<text x="40" y="60" font-size="28" fill="#e9eef2" font-family="Mukta">Shops (Sitabuldi Main Road, illustrative)</text><text x="40" y="640" font-size="26" fill="#e9eef2" font-family="Mukta">Shops</text><text x="925" y="60" font-size="26" fill="#e9eef2" font-family="Mukta">Shops</text><text x="772" y="30" font-size="24" fill="#e9eef2" font-family="Mukta">Side lane (gali)</text></svg>';return s}
+function cars(){var h='';OCC.forEach(function(k){h+='<div class="car v" style="left:'+(BAYS[k][0]+7)+'px;top:'+(BAYS[k][1]+3)+'px;background:'+['#c0392b','#2c6fb0','#d9a21b','#6b7a86','#c0392b'][OCC.indexOf(k)]+'"></div>'});return h}
+function kerb(n){var h='',c=['#c0392b','#2c6fb0','#d9a21b','#6b7a86','#c0392b','#2c6fb0'];for(var k=0;k<n;k++)h+='<div class="car" id="k'+k+'" style="left:'+(120+k*150)+'px;top:532px;background:'+c[k]+'"></div>';return h}
+var SC=[
+ {d:14,t:'The problem on the ground',c:'Cars park on the <b>kerb</b>, the main road narrows and traffic crawls. The shops on both sides <b>block the view</b>, so the driver cannot see into the lane.',h:function(){return map()+kerb(6)+cars()+'<div class="car" style="left:200px;top:392px;background:#f4f2ec;transition:none;animation:drv 14s linear forwards"></div><style>@keyframes drv{from{left:0}to{left:330px}}</style><svg style="position:absolute;left:0;top:0" viewBox="0 0 1280 720" width="1280" height="720"><path d="M 250 410 L 750 325" stroke="#ff4b3a" stroke-width="4" stroke-dasharray="12 8" fill="none" class="late" style="animation-delay:3s"/><text x="470" y="352" font-size="30" fill="#ff4b3a" font-family="Mukta" class="late" style="animation-delay:3.5s">blind corner: lane hidden</text></svg>'}},
+ {d:22,t:'How the convex mirror works',c:'A curved mirror at the lane mouth <b>bends light from a wide area into one small view</b>. Rays from inside the lane hit it and reflect to the driver, so empty bays are visible from the road. It shows free or busy at a glance, not an exact count.',h:function(){
+  var P=[[790,85],[870,145],[790,205],[870,265]],r='',e=[270,415];P.forEach(function(p,k){r+='<line x1="'+p[0]+'" y1="'+p[1]+'" x2="905" y2="336" stroke="#38e07a" stroke-width="4" class="ray" style="animation-delay:'+(1+k*.4)+'s"/>'});
+  return map()+kerb(6)+cars()+'<div class="car" style="left:230px;top:392px;background:#f4f2ec"></div><svg style="position:absolute;left:0;top:0" viewBox="0 0 1280 720" width="1280" height="720"><ellipse cx="905" cy="336" rx="7" ry="20" fill="#cfe8f5" stroke="#fff" stroke-width="3"/><line x1="905" y1="336" x2="275" y2="410" stroke="#ffb000" stroke-width="5" class="ray" style="animation-delay:3.2s"/><text x="920" y="332" font-size="24" fill="#14181c" font-family="Mukta" font-weight="800">convex mirror ₹500-800</text></svg><div class="late" style="position:absolute;left:930px;top:380px;width:310px;height:190px;background:#14181c;border:4px solid #ffb000;animation-delay:5s;z-index:7"><div style="font-size:22px;padding:6px 12px;color:#ffb000">What the driver sees in the mirror</div><div style="display:flex;gap:10px;padding:6px 14px"><div style="width:60px;height:96px;background:#3b2020;border:3px solid #ff4b3a"></div><div style="width:60px;height:96px;border:3px solid #38e07a"></div><div style="width:60px;height:96px;background:#3b2020;border:3px solid #ff4b3a"></div><div style="width:60px;height:96px;border:3px solid #38e07a"></div></div><div style="font-size:22px;padding:2px 14px" class="f">2 free bays visible</div></div>'}},
+ {d:16,t:'The IoT part: camera to board in about 2 seconds',c:'A low-cost camera counts <b>occupied bays right now</b>. A small controller sends only a number, no images. The junction board updates in about <b>2 seconds</b>, and if data stops for 3 minutes it falls back to the plain arrow.',h:function(){
+  return '<div style="position:absolute;inset:0;background:#14181c"></div><div class="node" style="left:40px"><big>📷</big>Camera in lane<small>old phone or ESP32-CAM, about ₹5,000</small></div><div class="node" style="left:355px"><big>🧠</big>Small controller<small>counts bays on the device, images are not sent</small></div><div class="node" style="left:670px"><big>📡</big>4G / Wi-Fi<small>sends {"lane":3,"free":3}</small></div><div class="node" style="left:985px"><big>🔆</big>LED board<small>shows lanes and arrows at the junction</small></div><div style="position:absolute;left:310px;top:0;width:45px;height:0"></div>'+[0,.5,1].map(function(d){return '<div class="pkt" style="animation-delay:'+d+'s;left:0;width:26px"></div>'}).join('')+'<div class="chip" style="left:40px">capture 0.5 s</div><div class="chip" style="left:290px">count 0.3 s</div><div class="chip" style="left:520px">send 0.7 s</div><div class="chip" style="left:740px">display 0.2 s</div><div class="chip" style="left:990px;color:#38e07a">total ≈ 2 s (estimate)</div><div class="ttl" style="top:100px;left:40px;background:none;font-size:30px;color:#b9c3cb;font-weight:500">Powered by the nearest shop socket. No battery, no daily human action.</div>'}},
+ {d:26,t:'Live: cars diverted into the lane',c:'The board shows <b>GALI 3 → 3 FREE</b> before the driver reaches the lane. Cars choose the lane instead of the kerb. When it fills, the board says <b>ALL FULL, next lot 400 m</b>.',h:function(){
+  return map()+kerb(6)+cars()+'<div class="led" id="bd" style="left:430px;top:210px;width:300px">GALI 3 → <span class="f">3 FREE</span></div><div class="car" id="hero" style="left:0;top:392px;background:#f4f2ec;transition:left 4s linear,top 2.4s ease-in-out"></div><div class="ttl" id="kc" style="top:620px;left:50px;font-size:30px">Kerb cars: 6</div>'},
+  go:function(T){
+   var bd=function(f){document.getElementById('bd').innerHTML=f>0?'GALI 3 → <span class="f">'+f+' FREE</span>':'GALI 3 → <span class="x">FULL</span><br>NEXT: LOT 2 400 m →'};
+   var mv=function(id,k,dt,cls){T(function(){var e=document.getElementById(id);e.style.left='1px';},dt)};
+   var h=document.getElementById('hero');T(function(){h.style.left='772px'},300);T(function(){h.style.top=(BAYS[1][1]+3)+'px';bd(2)},4400);
+   function kc(id,bay,dt,n,f){T(function(){var e=document.getElementById(id);e.style.top='392px';e.style.transition='top 1.2s,left 2.4s ease-in-out';setTimeout(function(){e.style.left=(BAYS[bay][0]+7)+'px';e.style.top='392px'},1)},dt);
+    T(function(){var e=document.getElementById(id);e.style.top=(BAYS[bay][1]+3)+'px';document.getElementById('kc').textContent='Kerb cars: '+n;bd(f)},dt+2600)}
+   T(function(){var e=document.getElementById('k4');e.style.left='852px'},9000);T(function(){var e=document.getElementById('k4');e.style.top=(BAYS[4][1]+3)+'px';document.getElementById('kc').textContent='Kerb cars: 5';bd(1)},11600);
+   T(function(){var e=document.getElementById('k5');e.style.left='852px'},14000);T(function(){var e=document.getElementById('k5');e.style.top=(BAYS[6][1]+3)+'px';document.getElementById('kc').textContent='Kerb cars: 4';bd(0)},16600);
+   T(function(){var e=document.getElementById('k0');e.style.opacity=.2},18000);
+  }},
+ {d:10,t:'',c:'',h:function(){return '<div style="position:absolute;inset:0;background:#0f7a4b;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px"><div style="font-size:130px;line-height:1">P →</div><div style="font-size:84px;font-weight:800">Gali Signal</div><div style="font-size:38px;font-weight:500">Mirror ₹800 · Sign ₹1,500 · Smart junction ≈ ₹40,000 · Commuter pays ₹0</div><div style="font-size:34px;font-weight:500">स्कूटर की सीट से दिखे फ्री पार्किंग</div><div style="font-size:24px;font-weight:500;margin-top:12px">Team Tactix · Junction 2027</div></div>'}}
+];
+var cur=-1,tm=[],paused=false,box=document.getElementById('sc'),dotsEl=document.getElementById('dots');
+SC.forEach(function(_,k){var d=document.createElement('button');d.className='dot';d.setAttribute('aria-label','Go to scene '+(k+1));d.onclick=function(){jump(k)};dotsEl.appendChild(d)});
+var dots=document.querySelectorAll('.dot');
+function fit(){document.getElementById('stage').style.transform='scale('+document.getElementById('frame').clientWidth/1280+')'}addEventListener('resize',fit);fit();
+function clr(){tm.forEach(clearTimeout);tm=[]}
+function T(f,ms){tm.push(setTimeout(f,ms))}
+function enter(i){clr();cur=i;var s=SC[i];
+ box.innerHTML='<div class="scene on">'+s.h()+(s.t?'<div class="ttl">'+s.t+'</div>':'')+(s.c?'<div class="cap">'+s.c+'</div>':'')+'</div>';
+ dots.forEach(function(d,k){d.classList.toggle('on',k==i)});
+ if(s.go)s.go(T);
+ if(i<SC.length-1)T(function(){enter(i+1)},s.d*1000)}
+function startAll(){document.getElementById('start').style.display='none';paused=false;document.getElementById('pause').textContent='Pause';enter(0)}
+document.getElementById('start').onclick=startAll;document.getElementById('restart').onclick=startAll;
+document.getElementById('pause').onclick=function(){if(cur<0)return;paused=!paused;this.textContent=paused?'Resume':'Pause';if(paused){clr()}else{enter(cur)}};
+function jump(i){i=Math.max(0,Math.min(SC.length-1,i));document.getElementById('start').style.display='none';paused=false;document.getElementById('pause').textContent='Pause';enter(i)}
+document.getElementById('next').onclick=function(){jump(cur+1)};
+document.getElementById('prev').onclick=function(){jump(cur-1)};
+document.getElementById('end').onclick=function(){jump(SC.length-1)};
+addEventListener('keydown',function(e){if(e.key=='ArrowRight')jump(cur+1);else if(e.key=='ArrowLeft')jump(cur-1);else if(e.key==' '&&e.target.tagName!='BUTTON'){e.preventDefault();document.getElementById('pause').click()}});
+</script>
+</body>
+</html>
